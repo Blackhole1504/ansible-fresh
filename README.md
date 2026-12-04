@@ -14,7 +14,7 @@ cloud-init ──▶ ansible-pull (git clone) ──▶ local.yml ──▶ 9 ha
 
 | Area | Result |
 |---|---|
-| SSH | Key-only auth, `PermitRootLogin no`, forwarding off, CIS-grade algorithms |
+| SSH | Key-only auth, `PermitRootLogin no`, forwarding off, OpenSSH defaults minus known-weak algorithms |
 | Sudo | Passwordless sudo for exactly one detected admin user; cloud-init's blanket grant removed |
 | Kernel | sysctl hardening: no routing/redirects, kptr/dmesg restrict, BPF hardening |
 | Updates | unattended-upgrades (security origin) in a nightly 22:00–05:40 window — update+upgrade back-to-back; conditional auto-reboot 06:00–06:59 |

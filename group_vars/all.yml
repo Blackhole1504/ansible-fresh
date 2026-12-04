@@ -49,26 +49,23 @@ ssh_client_alive_count_max: 2
 ssh_login_grace_time: 30
 ssh_max_auth_tries: 3
 ssh_max_sessions: 4
-# CIS-derived modern algorithm policy. Supported targets: OpenSSH 9.6
-# (Ubuntu 24.04) through 10.x (26.04) — sshd rejects the WHOLE list if any
-# name is unknown to it, so only names valid across that whole range belong
-# here. sntrup761x25519-sha512@openssh.com (not the 9.9+ bare
-# 'sntrup761x25519-sha512' alias, unknown to 9.6) and NOT mlkem768x25519-sha256
-# (10.x default, unknown to 9.6).
-ssh_kex_algorithms:
-  - sntrup761x25519-sha512@openssh.com
-  - curve25519-sha256
-  - curve25519-sha256@libssh.org
-ssh_ciphers:
-  - chacha20-poly1305@openssh.com
-  - aes256-gcm@openssh.com
-  - aes128-gcm@openssh.com
-  - aes256-ctr
-ssh_macs:
-  - hmac-sha2-512-etm@openssh.com
-  - hmac-sha2-256-etm@openssh.com
-  - hmac-sha2-512
-  - hmac-sha2-256
+# Subtractive algorithm policy: keep OpenSSH's own defaults (PQ-hybrid KEX
+# first, AEAD ciphers, etm MACs — they evolve with each release) and remove
+# only their known-weak tail. A '-' list stays valid across OpenSSH version
+# transitions (supported targets: 9.6/24.04 through 10.x/26.04): names the
+# running sshd doesn't know are silently ignored, unlike plain lists which
+# make sshd reject the whole config. Ciphers need no directive at all — the
+# default cipher set contains nothing weak — and none is emitted; an empty
+# removal list below likewise omits the directive.
+ssh_kex_removal:
+  - ecdh-sha2-nistp256
+  - ecdh-sha2-nistp384
+  - ecdh-sha2-nistp521
+ssh_mac_removal:
+  - hmac-sha1
+  - hmac-sha1-etm@openssh.com
+  - umac-64@openssh.com
+  - umac-64-etm@openssh.com
 # Drop-in owned by this playbook (00- wins over cloud-init's 50-).
 ssh_managed_dropin: /etc/ssh/sshd_config.d/00-ansible-hardening.conf
 
