@@ -19,6 +19,9 @@ UseDNS no
 {% if ssh_kex_removal | default([]) %}
 KexAlgorithms -{{ ssh_kex_removal | join(',') }}
 {% endif %}
+# No Ciphers directive on purpose: sshd's default cipher offer has no weak
+# entry on any supported target (CBC is compiled in but never offered), and
+# a removal list could only ever drop sound AES-CTR.
 {% if ssh_mac_removal | default([]) %}
 MACs -{{ ssh_mac_removal | join(',') }}
 {% endif %}

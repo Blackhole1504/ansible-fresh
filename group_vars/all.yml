@@ -54,16 +54,41 @@ ssh_max_sessions: 4
 # only their known-weak tail. A '-' list stays valid across OpenSSH version
 # transitions (supported targets: 9.6/24.04 through 10.x/26.04): names the
 # running sshd doesn't know are silently ignored, unlike plain lists which
-# make sshd reject the whole config. Ciphers need no directive at all — the
-# default cipher set contains nothing weak — and none is emitted; an empty
-# removal list below likewise omits the directive.
+# make sshd reject the whole config.
+#
+# KEX: OpenSSH 10.0 dropped the finite-field Diffie-Hellman methods from the
+# sshd defaults; 9.6 still offers them (group1/group14-sha1 are SHA-1, the
+# rest are slow modp with no security advantage over ECDH). The NIST curves
+# go too — curve25519 is the only classical ECDH worth keeping.
+#
+# MACs: everything SHA-1 or MD5 based, plus umac-64 (64-bit tag). Only
+# SHA-2 EtM and umac-128 survive on 9.6; on 10.x this is already the default.
+#
+# Ciphers need no directive at all — and none is emitted — because the
+# sshd DEFAULT cipher offer contains nothing weak on any supported target
+# (chacha20-poly1305, aes*-gcm, aes*-ctr). CBC modes are compiled in on 9.6
+# and 10.x alike but never offered by default, so a removal list would only
+# ever drop AES-CTR — a sound cipher — for no security gain.
 ssh_kex_removal:
+  - diffie-hellman-group1-sha1
+  - diffie-hellman-group14-sha1
+  - diffie-hellman-group14-sha256
+  - diffie-hellman-group16-sha512
+  - diffie-hellman-group18-sha512
+  - diffie-hellman-group-exchange-sha1
+  - diffie-hellman-group-exchange-sha256
   - ecdh-sha2-nistp256
   - ecdh-sha2-nistp384
   - ecdh-sha2-nistp521
 ssh_mac_removal:
+  - hmac-md5
+  - hmac-md5-96
+  - hmac-md5-etm@openssh.com
+  - hmac-md5-96-etm@openssh.com
   - hmac-sha1
+  - hmac-sha1-96
   - hmac-sha1-etm@openssh.com
+  - hmac-sha1-96-etm@openssh.com
   - umac-64@openssh.com
   - umac-64-etm@openssh.com
 # Drop-in owned by this playbook (00- wins over cloud-init's 50-).
